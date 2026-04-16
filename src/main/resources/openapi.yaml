@@ -1,0 +1,111 @@
+openapi: 3.0.0
+info:
+  title: Ingredient
+  version: 1.0.0
+
+paths:
+
+  /ingredients:
+    get:
+      summary: Récupérer la liste de tous les ingrédients
+      responses:
+        '200':
+          description: Succès - Liste retournée
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ingredient'
+
+
+  /dishes:
+    post:
+      summary: Insertion de plats en masse
+      description: Permet d'ajouter plusieurs plats. Le nom doit être unique.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/DishCreateDTO'
+      responses:
+        '200':
+          description: Plats créés avec succès
+        '400':
+          description: Erreur - Doublon de nom détecté
+
+    get:
+      summary: Recherche filtrée de plats
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: priceUnder
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: priceOver
+          in: query
+          required: false
+          schema:
+            type: number
+      responses:
+        '200':
+          description: Liste des plats filtrés
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Dish'
+
+  /dishes/{id}/ingredients:
+    put:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: integer
+      responses:
+        '200':
+          description: Association mise à jour avec succès
+
+components:
+  schemas:
+    Ingredient:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+
+    Dish:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        price: { type: number, nullable: true }
+
+    DishCreateDTO:
+      type: object
+      required: [name, category]
+      properties:
+        name: { type: string }
+        category: { type: string }
+        price: { type: number, nullable: true }
